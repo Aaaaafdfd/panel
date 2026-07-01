@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Газ-Контроль — панель управления</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at 20% 30%, #0f1a1a, #040a0a);
+            min-height: 100vh;
+            padding: 24px 20px;
+            color: #e2ecec;
+            transition: background 0.3s;
+        }
+
+        body.emergency {
+            background: radial-gradient(circle at 20% 30%, #2a0f0f, #0a0404);
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 32px;
+            gap: 16px;
+        }
+
+        .title h1 {
+            font-weight: 600;
+            font-size: 28px;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, #9effd0, #34c9a0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .title p {
+            font-size: 14px;
+            color: #8aa8a8;
+            margin-top: 4px;
+        }
+
+        .alert-badge {
+            background: #1a2a2a;
+            padding: 10px 24px;
+            border-radius: 60px;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid #2a9d8f60;
+            box-shadow: 0 0 20px rgba(42, 157, 143, 0.15);
+            transition: 0.3s;
+        }
+
+        .alert-badge.warning {
+            border-color: #e76f51;
+            box-shadow: 0 0 30px #e76f5180;
+            animation: blink 0.8s infinite alternate;
+        }
+
+        @keyframes blink {
+            0% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+
+        .alert-badge span {
+            color: #2a9d8f;
+            font-weight: 700;
+        }
+
+        .alert-badge.warning span {
+            color: #e76f51;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: #152222;
+            border-radius: 32px;
+            padding: 22px 20px;
+            border: 1px solid #1f3232;
+            transition: 0.25s ease;
+            box-shadow: 0 10px 20px -10px #00000070;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: #2a9d8f80;
+        }
+
+        .card .label {
+            font-size: 13px;
+            color: #8aa8a8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .card .value {
+            font-size: 30px;
+            font-weight: 600;
+            color: #e2f0f0;
+        }
+
+        .card .sub {
+            font-size: 14px;
+            color: #6e8f8f;
+            margin-top: 6px;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .dot-green { background: #2a9d8f; box-shadow: 0 0 12px #2a9d8f80; }
+        .dot-yellow { background: #e9c46a; box-shadow: 0 0 12px #e9c46a80; }
+        .dot-red { background: #e76f51; box-shadow: 0 0 12px #e76f5180; }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 820px) {
+            .row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-card {
+            background: #152222;
+            border-radius: 32px;
+            padding: 22px;
+            border: 1px solid #1f3232;
+        }
+
+        .chart-card h3 {
+            font-weight: 500;
+            margin-bottom: 16px;
+            font-size: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .bar-container {
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: flex-end;
+            height: 120px;
+        }
+
+        .bar {
+            flex: 1;
+            background: #2a9d8f;
+            border-radius: 12px 12px 4px 4px;
+            transition: height 0.4s;
+            opacity: 0.8;
+            min-height: 8px;
+        }
+
+        .bar-label {
+            text-align: center;
+            font-size: 12px;
+            color: #6e8f8f;
+            margin-top: 10px;
+        }
+
+        .valve-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .valve-item {
+            background: #0f1a1a;
+            border-radius: 60px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #1f3232;
+        }
+
+        .valve-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .valve-name {
+            font-weight: 500;
+        }
+
+        .valve-status {
+            font-size: 13px;
+            color: #8aa8a8;
+        }
+
+        .toggle {
+            width: 54px;
+            height: 30px;
+            background: #1f3232;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            padding: 3px;
+            cursor: pointer;
+            transition: 0.25s;
+            border: none;
+        }
+
+        .toggle.active {
+            background: #2a9d8f;
+        }
+
+        .toggle-knob {
+            width: 24px;
+            height: 24px;
+            background: #ccc;
+            border-radius: 50%;
+            transition: 0.25s;
+            transform: translateX(0);
+        }
+
+        .toggle.active .toggle-knob {
+            transform: translateX(24px);
+            background: white;
+        }
+
+        .emergency-btn {
+            background: #e76f51;
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            padding: 14px 28px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+            margin-top: 16px;
+            font-family: 'Poppins', sans-serif;
+            box-shadow: 0 0 20px #e76f5140;
+        }
+
+        .emergency-btn:hover {
+            transform: scale(1.02);
+            background: #d45c3e;
+        }
+
+        .emergency-btn:active {
+            transform: scale(0.97);
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 13px;
+            color: #4a6a6a;
+            padding-top: 28px;
+            border-top: 1px solid #1a2a2a;
+        }
+
+        @media (max-width: 640px) {
+            .grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+            }
+            .card .value {
+                font-size: 24px;
+            }
+        }
+        @media (max-width: 420px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="title">
+            <h1>🔥 Газ-Контроль</h1>
+            <p>Мониторинг давления, расхода и состояние клапанов</p>
+        </div>
+        <div class="alert-badge" id="alertBadge">
+            ⚠️ Давление в норме <span id="pressureStatus">2.4 кПа</span>
+        </div>
+    </div>
+
+    <div class="grid" id="widgets">
+        <div class="card">
+            <div class="label">Давление в сети</div>
+            <div class="value" id="pressureValue">2.4 <span style="font-size:18px;">кПа</span></div>
+            <div class="sub" id="pressureSub"><span class="status-dot dot-green"></span>Стабильно</div>
+        </div>
+        <div class="card">
+            <div class="label">Расход (сегодня)</div>
+            <div class="value" id="flowValue">14.6 <span style="font-size:18px;">м³</span></div>
+            <div class="sub">▼ на 12% ниже среднего</div>
+        </div>
+        <div class="card">
+            <div class="label">Температура газа</div>
+            <div class="value" id="tempValue">+18 <span style="font-size:18px;">°C</span></div>
+            <div class="sub">в пределах нормы</div>
+        </div>
+        <div class="card">
+            <div class="label">Аварийные сигналы</div>
+            <div class="value" id="alarmValue" style="color:#2a9d8f;">0</div>
+            <div class="sub" id="alarmSub">✅ Все системы в порядке</div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="chart-card">
+            <h3>📊 Расход газа по часам (м³)</h3>
+            <div class="bar-container" id="chartBars"></div>
+        </div>
+        <div class="chart-card">
+            <h3>📉 Давление (последние 6 ч)</h3>
+            <div class="bar-container" id="pressureChartBars"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="chart-card">
+            <h3>🔧 Управление клапанами</h3>
+            <div class="valve-list" id="valveList"></div>
+            <button class="emergency-btn" id="emergencyBtn">🚨 ЭКСТРЕННОЕ ПЕРЕКРЫТИЕ ГАЗА</button>
+        </div>
+        <div class="chart-card">
+            <h3>📋 Последние события</h3>
+            <div id="eventLog" style="font-size:14px;color:#8aa8a8;line-height:1.8;max-height:200px;overflow-y:auto;">
+                <div>▶ 14:30 — Давление в норме</div>
+                <div>▶ 13:15 — Клапан «Кухонная плита» открыт</div>
+                <div>▶ 12:00 — Расход: 3.8 м³/ч</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-note">
+        ⚡ Данные обновлены: сегодня, <span id="timeNow">14:32</span> • В случае утечки — автоматическое отключение
+    </div>
+</div>
+
+<script>
+    // --- СОСТОЯНИЕ ---
+    const state = {
+        pressure: 2.4,
+        flow: 14.6,
+        temperature: 18,
+        alarms: 0,
+        emergency: false
+    };
+
+    const valves = [
+        { id: 1, name: 'Магистральный клапан', active: true },
+        { id: 2, name: 'Кухонная плита', active: true },
+        { id: 3, name: 'Котёл отопления', active: false },
+        { id: 4, name: 'Резервная линия', active: false }
+    ];
+
+    let pressureHistory = [2.4, 2.3, 2.5, 2.2, 2.1, 2.4];
+
+    // --- ЭЛЕМЕНТЫ ---
+    const pressureValue = document.getElementById('pressureValue');
+    const pressureSub = document.getElementById('pressureSub');
+    const alertBadge = document.getElementById('alertBadge');
+    const pressureStatus = document.getElementById('pressureStatus');
+    const alarmValue = document.getElementById('alarmValue');
+    const alarmSub = document.getElementById('alarmSub');
+
+    // --- ЛОГ ---
+    function addEvent(text) {
+        const log = document.getElementById('eventLog');
+        const time = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        const entry = document.createElement('div');
+        entry.innerHTML = `▶ ${time} — ${text}`;
+        log.prepend(entry);
+        if (log.children.length > 6) {
+            log.removeChild(log.lastChild);
+        }
+    }
+
+    // --- ОБНОВЛЕНИЕ UI ---
+    function updateUI() {
+        const p = state.pressure;
+        const isEmergency = p < 1.8;
+
+        // Давление
+        pressureValue.innerHTML = `${p.toFixed(1)} <span style="font-size:18px;">кПа</span>`;
+
+        // Статус
+        let dot, statusText, subText;
+        if (isEmergency) {
+            dot = 'dot-red';
+            statusText = 'КРИТИЧЕСКИ НИЗКОЕ!';
+            subText = '⛔ Требуется проверка!';
+            document.body.classList.add('emergency');
+            alertBadge.classList.add('warning');
+        } else if (p < 2.0) {
+            dot = 'dot-yellow';
+            statusText = 'Пониженное';
+            subText = '⚠️ Рекомендуется контроль';
+            document.body.classList.remove('emergency');
+            alertBadge.classList.remove('warning');
+        } else {
+            dot = 'dot-green';
+            statusText = 'Стабильно';
+            subText = 'в пределах нормы';
+            document.body.classList.remove('emergency');
+            alertBadge.classList.remove('warning');
+        }
+
+        pressureSub.innerHTML = `<span class="status-dot ${dot}"></span>${subText}`;
+        pressureStatus.textContent = `${p.toFixed(1)} кПа`;
+        pressureStatus.style.color = isEmergency ? '#e76f51' : '#2a9d8f';
+
+        // Аварии
+        alarmValue.textContent = isEmergency ? 1 : 0;
+        alarmValue.style.color = isEmergency ? '#e76f51' : '#2a9d8f';
+        alarmSub.textContent = isEmergency ? '🚨 Обнаружено критическое падение давления!' : '✅ Все системы в порядке';
+    }
+
+    // --- КЛАПАНЫ ---
+    function renderValves() {
+        const container = document.getElementById('valveList');
+        container.innerHTML = '';
+        valves.forEach(v => {
+            const item = document.createElement('div');
+            item.className = 'valve-item';
+            const statusText = v.active ? 'Открыт' : 'Закрыт';
+            const dotClass = v.active ? 'dot-green' : 'dot-yellow';
+            item.innerHTML = `
+                <div class="valve-left">
+                    <span class="valve-name">${v.name}</span>
+                    <span class="valve-status"><span class="status-dot ${dotClass}"></span>${statusText}</span>
+                </div>
+                <div class="toggle ${v.active ? 'active' : ''}" data-id="${v.id}">
+                    <div class="toggle-knob"></div>
+                </div>
+            `;
+            container.appendChild(item);
+        });
+
+        document.querySelectorAll('.toggle').forEach(toggle => {
+            toggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                this.classList.toggle('active');
+                const isActive = this.classList.contains('active');
+                const valveId = parseInt(this.dataset.id);
+                const valve = valves.find(v => v.id === valveId);
+                if (valve) {
+                    valve.active = isActive;
+                    const parent = this.closest('.valve-item');
+                    const statusSpan = parent.querySelector('.valve-status');
+                    const dot = statusSpan.querySelector('.status-dot');
+                    if (isActive) {
+                        statusSpan.innerHTML = `<span class="status-dot dot-green"></span>Открыт`;
+                        addEvent(`Клапан «${valve.name}» открыт`);
+                    } else {
+                        statusSpan.innerHTML = `<span class="status-dot dot-yellow"></span>Закрыт`;
+                        addEvent(`Клапан «${valve.name}» закрыт`);
+                    }
+                    if (window.navigator && window.navigator.vibrate) {
+                        window.navigator.vibrate(15);
+                    }
+                }
+            });
+        });
+    }
+
+    // --- ЭКСТРЕННОЕ ПЕРЕКРЫТИЕ ---
+    document.getElementById('emergencyBtn').addEventListener('click', function() {
+        if (confirm('ВНИМАНИЕ! Вы собираетесь перекрыть все клапаны. Продолжить?')) {
+            valves.forEach(v => v.active = false);
+            renderValves();
+            addEvent('🚨 ЭКСТРЕННОЕ ПЕРЕКРЫТИЕ ВСЕХ КЛАПАНОВ');
+            alert('Все клапаны перекрыты!');
+        }
+    });
+
+    // --- ГРАФИКИ ---
+    function drawChart(id, data, unit) {
+        const container = document.getElementById(id);
+        container.innerHTML = '';
+        const max = Math.max(...data, 0.1);
+        data.forEach(val => {
+            const height = Math.max(6, (val / max) * 100);
+            const barDiv = document.createElement('div');
+            barDiv.style.flex = '1';
+            barDiv.style.display = 'flex';
+            barDiv.style.flexDirection = 'column';
+            barDiv.style.alignItems = 'center';
+            barDiv.innerHTML = `<div class="bar" style="height:${height}px;"></div><div class="bar-label">${val.toFixed(1)}${unit}</div>`;
+            container.appendChild(barDiv);
+        });
+    }
+
+    // --- СИМУЛЯЦИЯ ---
+    function simulate() {
+        // Давление плавает
+        const delta = (Math.random() - 0.5) * 0.3;
+        state.pressure = Math.max(1.0, Math.min(3.5, state.pressure + delta));
+        state.pressure = Math.round(state.pressure * 10) / 10;
+
+        // Расход
+        state.flow += (Math.random() - 0.5) * 0.4;
+        state.flow = Math.max(5, Math.min(25, state.flow));
+        state.flow = Math.round(state.flow * 10) / 10;
+
+        // Температура
+        state.temperature += (Math.random() - 0.5) * 0.6;
+        state.temperature = Math.max(10, Math.min(30, state.temperature));
+        state.temperature = Math.round(state.temperature);
+
+        // История давления
+        pressureHistory.push(state.pressure);
+        if (pressureHistory.length > 6) pressureHistory.shift();
+
+        // Обновляем виджеты
+        document.getElementById('flowValue').innerHTML = `${state.flow} <span style="font-size:18px;">м³</span>`;
+        document.getElementById('tempValue').innerHTML = `${state.temperature} <span style="font-size:18px;">°C</span>`;
+
+        // Графики
+        drawChart('chartBars', [1.2, 0.8, 2.4, state.flow * 0.2, 2.9, 1.7], ' м³');
+        drawChart('pressureChartBars', pressureHistory, ' кПа');
+
+        // Общее обновление
+        updateUI();
+
+        // Время
+        document.getElementById('timeNow').textContent = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+
+        // Логирование событий при изменении давления
+        if (state.pressure < 1.8 && !state._alerted) {
+            addEvent('⚠️ КРИТИЧЕСКОЕ ПАДЕНИЕ ДАВЛЕНИЯ!');
+            state._alerted = true;
+        }
+        if (state.pressure >= 1.8 && state._alerted) {
+            addEvent('✅ Давление восстановлено до нормы');
+            state._alerted = false;
+        }
+    }
+
+    // --- ИНИЦИАЛИЗАЦИЯ ---
+    renderValves();
+    drawChart('chartBars', [1.2, 0.8, 2.4, 3.8, 2.9, 1.7], ' м³');
+    drawChart('pressureChartBars', pressureHistory, ' кПа');
+    updateUI();
+    document.getElementById('timeNow').textContent = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+
+    // Запуск симуляции каждые 3 секунды
+    setInterval(simulate, 3000);
+
+    // Добавим начальное событие
+    addEvent('🔹 Система запущена. Мониторинг активен.');
+</script>
+</body>
+</html>
